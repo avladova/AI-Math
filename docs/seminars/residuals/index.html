@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Остатки временных рядов — интерактивный материал</title>
+<script>
+window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+<style>
+:root{
+  /* Цвета и шрифты собраны в переменные: чтобы привести страницу к общему стилю сайта, достаточно заменить значения здесь. */
+  --bg:#f6f8fb; --paper:#ffffff; --ink:#16202c; --muted:#5b6673; --line:#d7dde5;
+  --blue:#2459c9; --blue-soft:#e6edfb; --red:#c4412f; --red-soft:#fbe9e6; --grey:#8a94a1; --ok:#1f7a4d; --ok-soft:#e4f3ea;
+  --serif:Georgia,"Times New Roman",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--sans)}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header.top{padding:40px 0 28px}
+.crumb{font-size:15px;color:var(--muted);text-decoration:none}
+h1{font:700 clamp(30px,5vw,46px)/1.12 var(--serif);margin:14px 0 10px;max-width:22ch}
+.lead{font-size:19px;color:var(--muted);max-width:62ch;margin:0}
+nav.tabs{position:sticky;top:0;z-index:5;background:rgba(246,248,251,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px}
+nav.tabs a{white-space:nowrap;text-decoration:none;color:var(--ink);padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--paper);font-size:15px}
+nav.tabs a:hover{border-color:var(--blue);color:var(--blue)}
+section{padding:44px 0 8px;border-top:1px solid var(--line);margin-top:36px}
+section:first-of-type{border-top:0;margin-top:0}
+h2{font:700 clamp(26px,3.6vw,34px)/1.2 var(--serif);margin:0 0 14px}
+h3{font:700 21px/1.3 var(--serif);margin:28px 0 8px}
+p{margin:0 0 14px;max-width:72ch}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:16px 0}
+.note{border-left:4px solid var(--blue);background:var(--blue-soft);padding:12px 16px;border-radius:0 10px 10px 0;margin:16px 0;max-width:72ch}
+.warn{border-left-color:var(--red);background:var(--red-soft)}
+table{border-collapse:collapse;width:100%;font-size:15.5px;margin:12px 0}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eef2f7}
+.tablewrap{overflow-x:auto}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px 22px;margin:14px 0}
+.ctl label{display:flex;justify-content:space-between;font-size:15px;color:var(--muted)}
+.ctl output{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+button{font:inherit;font-size:15px;padding:7px 14px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--blue);color:var(--blue)}
+button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.chart{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px;margin:12px 0}
+.chart svg{display:block;width:100%;height:auto}
+.chart .cap{font-size:14px;color:var(--muted);padding:2px 8px 6px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.stat b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.stat span{font-size:13.5px;color:var(--muted)}
+.verdict{border-radius:10px;padding:12px 16px;margin:12px 0;background:var(--blue-soft);border:1px solid #bcd0f3}
+.verdict.bad{background:var(--red-soft);border-color:#f0c2bb}
+.verdict.good{background:var(--ok-soft);border-color:#b8dcc7}
+textarea,input[type=text],input[type=number]{font:inherit;font-size:16px;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+.row{display:grid;grid-template-columns:90px 1fr;gap:8px 12px;align-items:center;margin:8px 0}
+.err{color:var(--red);font-weight:600}
+details{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin:10px 0}
+details summary{cursor:pointer;font-weight:600}
+details[open] summary{margin-bottom:8px}
+.q{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:14px 0}
+.q .opts{display:grid;gap:8px;margin-top:10px}
+.q button{text-align:left}
+.q button.right{background:var(--ok-soft);border-color:var(--ok);color:var(--ink)}
+.q button.wrong{background:var(--red-soft);border-color:var(--red);color:var(--ink)}
+.q .exp{margin-top:10px;font-size:15.5px;color:var(--muted)}
+.score{font-weight:700}
+ol.memo li{margin-bottom:6px}
+footer{padding:36px 0 60px;color:var(--muted);font-size:15px;border-top:1px solid var(--line);margin-top:48px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="crumb" href="../../">← AI-Math</a>
+    <h1>Остатки временного ряда: что модель не объяснила</h1>
+    <p class="lead">Интерактивный материал по семинару «Оценка остатков во временных рядах». Меняйте тренд, сезонность и зависимость и смотрите, как это отражается на графике остатков и ACF.</p>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Разделы страницы">
+  <div class="wrap">
+    <a href="#theory">Теория</a>
+    <a href="#lab">Лаборатория остатков</a>
+    <a href="#calc">Калькулятор ACF</a>
+    <a href="#split">Разбиение по времени</a>
+    <a href="#quiz">Диагностика</a>
+    <a href="#tasks">Задания</a>
+    <a href="#memo">Памятка</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<section id="theory">
+  <h2>Теория</h2>
+
+  <h3>Остаток</h3>
+  <p>Пусть $y_t$ — факт в момент $t$, а $\hat y_t$ — прогноз модели. Остаток — разность между ними:</p>
+  <p>$$e_t=y_t-\hat y_t.$$</p>
+  <p>Положительный остаток означает, что модель занизила прогноз, отрицательный — что завысила. Средние ошибки считают по остаткам:</p>
+  <p>$$\mathrm{MSE}=\frac1T\sum_{t=1}^{T}e_t^2,\qquad \mathrm{MAE}=\frac1T\sum_{t=1}^{T}|e_t|.$$</p>
+  <p>MSE сильнее реагирует на большие промахи, MAE измеряется в единицах показателя. Но обе меры не учитывают <em>порядок</em> остатков, а для временного ряда порядок и есть главная информация.</p>
+
+  <h3>Какими должны быть хорошие остатки</h3>
+  <ul>
+    <li>среднее около нуля;</li>
+    <li>нет тренда и повторяющейся волны;</li>
+    <li>разброс примерно стабилен;</li>
+    <li>соседние остатки не связаны систематически.</li>
+  </ul>
+  <p>Отдельные большие ошибки допустимы. Подозрительна не величина остатков, а <strong>рисунок</strong>, который можно было бы предсказать.</p>
+
+  <div class="tablewrap"><table>
+    <tr><th>Что видно на графике остатков</th><th>Возможная причина</th></tr>
+    <tr><td>Длинные серии одного знака</td><td>пропущен тренд или прогноз запаздывает</td></tr>
+    <tr><td>Волна с повторяющимся периодом</td><td>не учтена сезонность</td></tr>
+    <tr><td>Разброс растёт вместе с уровнем ряда</td><td>меняется дисперсия, возможна трансформация</td></tr>
+    <tr><td>Один-два огромных остатка</td><td>выброс, структурный сдвиг или ошибка данных</td></tr>
+    <tr><td>Случайное облако</td><td>явной временной структуры не видно</td></tr>
+  </table></div>
+
+  <h3>Лаг и автокорреляция</h3>
+  <p><strong>Лаг $k$</strong> — расстояние между двумя моментами времени. Автокорреляция показывает линейную связь ряда с самим собой, сдвинутым на $k$ шагов. Выборочная оценка при среднем остатке $\bar e$:</p>
+  <p>$$\widehat{\rho}(k)=\frac{\sum_{t=k+1}^{T}(e_t-\bar e)(e_{t-k}-\bar e)}{\sum_{t=1}^{T}(e_t-\bar e)^2}.$$</p>
+  <p>Если $\widehat\rho(k)>0$, остатки через $k$ шагов чаще имеют одинаковый знак; если $<0$, знаки чаще противоположны; около нуля — линейной связи не видно. Автокорреляция не доказывает причинность: она показывает зависимость во времени, но не объясняет её причину.</p>
+
+  <div class="tablewrap"><table>
+    <tr><th>Вид ACF</th><th>Возможная интерпретация</th></tr>
+    <tr><td>Большое значение на лаге 1 и плавное затухание</td><td>инерция или медленное изменение ряда</td></tr>
+    <tr><td>Пики на лагах 7, 14, 21</td><td>недельная сезонность в дневных данных</td></tr>
+    <tr><td>Чередование знаков</td><td>колебательный или переоценивающий прогноз</td></tr>
+    <tr><td>Почти все значения около нуля</td><td>остатки похожи на белый шум</td></tr>
+  </table></div>
+
+  <h3>Белый шум и стационарность</h3>
+  <p>Белый шум в простейшем случае: $\mathbb E(e_t)=0$, $\mathrm{Var}(e_t)=\sigma^2$ не зависит от $t$, $\mathrm{Cov}(e_t,e_{t-k})=0$ при $k\ne0$. Нормальность не требуется. Стационарность (в слабом смысле) означает постоянные среднее и дисперсию и зависимость между значениями только от лага. Это модельное предположение, а не факт, который доказывает график.</p>
+
+  <h3>Как отличить случайный пик от закономерности</h3>
+  <p>Для белого шума выборочные $\widehat\rho(k)$ примерно нормальны со стандартным отклонением $1/\sqrt T$. Поэтому на графике ACF рисуют полосу $\pm 1{,}96/\sqrt T$: около 5% столбцов выйдут за неё даже у чистого шума. Один столбец за границей из 20 лагов — не повод для тревоги, а вот пики на 7, 14, 21 или длинная серия столбцов вне полосы — повод.</p>
+  <p>Чтобы проверить много лагов сразу, используют <strong>тест Льюнга — Бокса</strong>:</p>
+  <p>$$Q=T(T+2)\sum_{k=1}^{m}\frac{\widehat\rho(k)^2}{T-k}.$$</p>
+  <p>При белом шуме $Q$ примерно распределена как $\chi^2$ с $m$ степенями свободы (для остатков подобранной модели число степеней уменьшают на число оценённых параметров). Если $Q$ больше критического значения, гипотезу о белом шуме отвергают. Для связи только соседних остатков иногда считают статистику Дарбина — Уотсона:</p>
+  <p>$$DW=\frac{\sum_{t=2}^{T}(e_t-e_{t-1})^2}{\sum_{t=1}^{T}e_t^2}\approx 2\bigl(1-\widehat\rho(1)\bigr).$$</p>
+  <p>Значение около 2 соответствует отсутствию автокорреляции первого порядка, меньше 2 — положительной, больше 2 — отрицательной.</p>
+  <div class="note warn">Тесты не заменяют график. Хорошие остатки по тесту не гарантируют правильную модель, а плохие остатки не говорят, <em>что именно</em> добавить: это нужно выяснять по контексту.</div>
+
+  <h3>Связь с кривыми обучения и честным разбиением</h3>
+  <p>Кривая обучения показывает, как меняется средняя ошибка при росте выборки. Анализ остатков показывает, какая структура осталась в ошибках. Две модели могут иметь одинаковую MSE, но разные остатки. Для временных данных обучающую и тестовую части нужно делить с сохранением порядка времени, иначе возможна утечка информации из будущего (см. раздел «Разбиение по времени»).</p>
+</section>
+
+<section id="lab">
+  <h2>Лаборатория остатков</h2>
+  <p>Остатки собираются из четырёх частей: тренд, сезонность, зависимость соседних значений и меняющийся разброс. Выберите готовый сценарий или двигайте ползунки. Столбцы ACF красного цвета выходят за полосу $\pm1{,}96/\sqrt T$.</p>
+
+  <div class="btns" id="presets" role="group" aria-label="Готовые сценарии">
+    <button data-p="white" class="on">Белый шум</button>
+    <button data-p="trend">Пропущенный тренд</button>
+    <button data-p="season">Недельная сезонность</button>
+    <button data-p="inertia">Инерция</button>
+    <button data-p="alt">Чередование знаков</button>
+    <button data-p="hetero">Растущий разброс</button>
+    <button id="reseed">Новая реализация</button>
+  </div>
+
+  <div class="controls">
+    <div class="ctl"><label for="cT">Длина ряда $T$ <output id="oT"></output></label><input id="cT" type="range" min="60" max="300" step="10" value="120"></div>
+    <div class="ctl"><label for="cPhi">Зависимость соседних, $\varphi$ <output id="oPhi"></output></label><input id="cPhi" type="range" min="-0.9" max="0.95" step="0.05" value="0"></div>
+    <div class="ctl"><label for="cB">Тренд (в $\sigma$) <output id="oB"></output></label><input id="cB" type="range" min="0" max="3" step="0.1" value="0"></div>
+    <div class="ctl"><label for="cA">Амплитуда сезонности <output id="oA"></output></label><input id="cA" type="range" min="0" max="3" step="0.1" value="0"></div>
+    <div class="ctl"><label for="cP">Период сезонности <output id="oP"></output></label><input id="cP" type="range" min="3" max="30" step="1" value="7"></div>
+    <div class="ctl"><label for="cG">Рост разброса <output id="oG"></output></label><input id="cG" type="range" min="0" max="3" step="0.1" value="0"></div>
+  </div>
+
+  <div class="chart"><svg id="svgRes" viewBox="0 0 800 250" role="img" aria-label="График остатков во времени"></svg><div class="cap">График остатков $e_t$. Синие точки — положительные остатки, красные — отрицательные.</div></div>
+  <div class="chart"><svg id="svgAcf" viewBox="0 0 800 220" role="img" aria-label="График автокорреляции остатков"></svg><div class="cap">ACF: значения $\widehat\rho(k)$ по лагам. Пунктир — граница $\pm1{,}96/\sqrt T$.</div></div>
+
+  <div class="stats" id="labStats"></div>
+  <div class="verdict" id="labVerdict" aria-live="polite"></div>
+</section>
+
+<section id="calc">
+  <h2>Калькулятор остатков и ACF</h2>
+  <p>Введите факт и прогноз (числа через пробел, запятую или точку с запятой; десятичный разделитель — точка). Страница посчитает остатки, MSE, MAE и автокорреляцию на выбранном лаге по формуле из теории, покажет вычисление по шагам. Если прогноз оставить пустым, остатками будут сами введённые значения.</p>
+
+  <div class="btns" id="calcPresets" role="group" aria-label="Примеры из заданий">
+    <button data-c="71">Задание 7.1</button>
+    <button data-c="73">Задание 7.3</button>
+    <button data-c="75">Задание 7.5</button>
+    <button data-c="79">Задание 7.9</button>
+  </div>
+  <div class="box">
+    <div class="row"><label for="inY">Факт $y_t$</label><input type="text" id="inY" value="2, -1, 3, 0, 4"></div>
+    <div class="row"><label for="inH">Прогноз $\hat y_t$</label><input type="text" id="inH" value="1, 0, 2, 1, 3"></div>
+    <div class="row"><label for="inK">Лаг $k$</label><input type="number" id="inK" min="1" value="1"></div>
+    <div id="calcErr" class="err" role="alert"></div>
+  </div>
+  <div class="stats" id="calcStats"></div>
+  <div class="grid2">
+    <div class="chart"><svg id="svgCalcRes" viewBox="0 0 400 220" role="img" aria-label="Остатки введённого ряда"></svg><div class="cap">Остатки $e_t$</div></div>
+    <div class="chart"><svg id="svgCalcAcf" viewBox="0 0 400 220" role="img" aria-label="ACF введённого ряда"></svg><div class="cap">ACF (для короткого ряда граница ненадёжна)</div></div>
+  </div>
+  <div class="tablewrap" id="calcTable"></div>
+</section>
+
+<section id="split">
+  <h2>Разбиение по времени и утечка будущего</h2>
+  <p>Задача: предсказать значения ряда на тестовых точках. <strong>Случайное разбиение:</strong> 30% точек выбраны случайно, прогноз — интерполяция между ближайшими обучающими соседями слева и справа. <strong>Временное разбиение:</strong> тест — последние 30% точек, прогноз — последнее известное значение. Чем сильнее зависимость соседних значений, тем «лучше» выглядит случайное разбиение, но в реальности будущего значения слева и справа нет.</p>
+
+  <div class="controls">
+    <div class="ctl"><label for="sPhi">Зависимость соседних, $\varphi$ <output id="oSPhi"></output></label><input id="sPhi" type="range" min="0" max="0.98" step="0.02" value="0.9"></div>
+  </div>
+  <div class="btns"><button id="sSeed">Новая реализация</button></div>
+  <div class="grid2">
+    <div class="chart"><svg id="svgSplitR" viewBox="0 0 400 220" role="img" aria-label="Случайное разбиение"></svg><div class="cap">Случайное разбиение: красные точки — тест.</div></div>
+    <div class="chart"><svg id="svgSplitT" viewBox="0 0 400 220" role="img" aria-label="Временное разбиение"></svg><div class="cap">Временное разбиение: тест справа от линии.</div></div>
+  </div>
+  <div class="stats" id="splitStats"></div>
+  <div class="verdict" id="splitVerdict" aria-live="polite"></div>
+</section>
+
+<section id="quiz">
+  <h2>Диагностика по описанию</h2>
+  <p>Семь коротких ситуаций из семинара. Выберите ответ — страница сразу покажет разбор.</p>
+  <div id="quizBox"></div>
+  <p class="score" id="quizScore" aria-live="polite"></p>
+</section>
+
+<section id="tasks">
+  <h2>Задания</h2>
+  <p>Попробуйте решить самостоятельно, затем откройте решение. Для проверки вычислений используйте калькулятор выше.</p>
+  <div id="taskBox"></div>
+</section>
+
+<section id="memo">
+  <h2>Памятка и словарь</h2>
+  <ol class="memo">
+    <li>Остаток: $e_t=y_t-\hat y_t$. Положительный — прогноз занижен, отрицательный — завышен.</li>
+    <li>График остатков ищет тренд, сезонность, изменение разброса и выбросы.</li>
+    <li>ACF проверяет связь остатков с самими собой на разных лагах.</li>
+    <li>Пик на лаге 7 в дневных данных указывает на недельную сезонность, на лаге 12 в месячных — на годовую.</li>
+    <li>Хорошая средняя ошибка не гарантирует отсутствия временной структуры.</li>
+    <li>Для прогноза будущего делите данные с сохранением порядка времени.</li>
+    <li>Остатки, похожие на белый шум, — ориентир, а не доказательство правильной модели.</li>
+  </ol>
+  <div class="tablewrap"><table>
+    <tr><th>Термин</th><th>Определение</th></tr>
+    <tr><td>Остаток</td><td>разность $e_t=y_t-\hat y_t$ между фактом и прогнозом</td></tr>
+    <tr><td>Лаг</td><td>расстояние между двумя моментами времени</td></tr>
+    <tr><td>Автокорреляция, ACF</td><td>связь ряда с его сдвинутой копией; график или набор оценок по лагам</td></tr>
+    <tr><td>Стационарный ряд</td><td>ряд с постоянными средним и дисперсией, у которого зависимость определяется лагом</td></tr>
+    <tr><td>Белый шум</td><td>ряд с нулевым средним, стабильной дисперсией и отсутствием автоковариации</td></tr>
+    <tr><td>Тренд, сезонность</td><td>устойчивое направленное изменение уровня; повторяющийся рисунок с устойчивым периодом</td></tr>
+    <tr><td>Тест Льюнга — Бокса</td><td>проверка, что автокорреляции сразу на нескольких лагах равны нулю</td></tr>
+    <tr><td>Утечка информации</td><td>использование при обучении сведений, недоступных в момент прогноза</td></tr>
+  </table></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">Остатки временных рядов • AI-Math. Теоретический материал: <a href="https://github.com/avladova/AI-Math/blob/main/%D1%81%D0%B5%D0%BC%D0%B8%D0%BD%D0%B0%D1%80%D1%8B/%D0%BE%D1%81%D1%82%D0%B0%D1%82%D0%BA%D0%B8_%D0%B2%D1%80%D0%B5%D0%BC%D0%B5%D0%BD%D0%BD%D1%8B%D0%B5_%D1%80%D1%8F%D0%B4%D1%8B.md">семинар в репозитории</a>.</div>
+</footer>
+
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var BLUE='#2459c9',RED='#c4412f',GREY='#8a94a1',LINE='#d7dde5';
+
+/* ---------- математика ---------- */
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function normal(r){var u=0;while(u===0)u=r();var v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function mean(a){var s=0;for(var i=0;i<a.length;i++)s+=a[i];return a.length?s/a.length:0}
+function acf(e,K){var T=e.length,m=mean(e),den=0,i,k,t;for(i=0;i<T;i++)den+=Math.pow(e[i]-m,2);var r=[];for(k=1;k<=K;k++){var num=0;for(t=k;t<T;t++)num+=(e[t]-m)*(e[t-k]-m);r.push(den>0?num/den:0)}return r}
+function chi2crit(df){var z=1.6449,a=2/(9*df);return df*Math.pow(1-a+z*Math.sqrt(a),3)}
+function ljungBox(r,T,m){var q=0;for(var k=1;k<=m;k++)q+=r[k-1]*r[k-1]/(T-k);return T*(T+2)*q}
+function dw(e){var n=0,d=0,i;for(i=0;i<e.length;i++)d+=e[i]*e[i];for(i=1;i<e.length;i++)n+=Math.pow(e[i]-e[i-1],2);return d>0?n/d:0}
+function f2(x){return (Math.round(x*100)/100).toFixed(2).replace('.',',')}
+function f1(x){return (Math.round(x*10)/10).toFixed(1).replace('.',',')}
+
+/* ---------- графики ---------- */
+function svgRes(el,e,W,H,dots){
+  var n=e.length,pl=34,pr=8,pt=10,pb=22,mx=1e-9,i;
+  for(i=0;i<n;i++)mx=Math.max(mx,Math.abs(e[i]));mx*=1.12;
+  var X=function(t){return pl+(n>1?t/(n-1):0.5)*(W-pl-pr)},Y=function(v){return pt+(1-(v+mx)/(2*mx))*(H-pt-pb)};
+  var s='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="'+GREY+'" stroke-width="1.2"/>';
+  s+='<text x="4" y="'+(Y(0)+4)+'" font-size="12" fill="'+GREY+'">0</text>';
+  s+='<text x="4" y="'+(Y(mx*0.9)+4)+'" font-size="12" fill="'+GREY+'">'+f1(mx*0.9)+'</text>';
+  s+='<text x="4" y="'+(Y(-mx*0.9)+4)+'" font-size="12" fill="'+GREY+'">'+f1(-mx*0.9)+'</text>';
+  var pts=[];for(i=0;i<n;i++)pts.push(X(i).toFixed(1)+','+Y(e[i]).toFixed(1));
+  s+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="'+LINE+'" stroke-width="1.4"/>';
+  if(dots){for(i=0;i<n;i++)s+='<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(e[i]).toFixed(1)+'" r="'+(n>150?2:3)+'" fill="'+(e[i]>=0?BLUE:RED)+'"/>'}
+  s+='<text x="'+(W-pr-40)+'" y="'+(H-6)+'" font-size="12" fill="'+GREY+'">время t</text>';
+  el.innerHTML=s;
+}
+function svgAcf(el,r,band,W,H,ticks){
+  var K=r.length,pl=34,pr=8,pt=10,pb=22,i;
+  var Y=function(v){return pt+(1-(v+1)/2)*(H-pt-pb)},slot=(W-pl-pr)/K;
+  var s='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="'+GREY+'" stroke-width="1.2"/>';
+  [-1,-0.5,0.5,1].forEach(function(v){s+='<text x="2" y="'+(Y(v)+4)+'" font-size="12" fill="'+GREY+'">'+f1(v)+'</text>'});
+  for(i=0;i<K;i++){var v=r[i],x=pl+i*slot+slot*0.18,w=slot*0.64,y0=Y(0),y1=Y(v);
+    s+='<rect x="'+x.toFixed(1)+'" y="'+Math.min(y0,y1).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+Math.max(Math.abs(y1-y0),0.5).toFixed(1)+'" fill="'+(Math.abs(v)>band?RED:BLUE)+'" opacity="'+(Math.abs(v)>band?1:0.55)+'"/>';
+    var lab=(i+1);if(ticks(lab))s+='<text x="'+(x+w/2).toFixed(1)+'" y="'+(H-6)+'" font-size="12" text-anchor="middle" fill="'+GREY+'">'+lab+'</text>';}
+  [band,-band].forEach(function(b){s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(b)+'" y2="'+Y(b)+'" stroke="'+RED+'" stroke-width="1.2" stroke-dasharray="5 4"/>'});
+  el.innerHTML=s;
+}
+function typeset(){if(window.MathJax&&MathJax.typesetPromise){MathJax.typesetPromise().catch(function(){})}}
+
+/* ---------- лаборатория ---------- */
+var seed=7;
+var ids=['cT','cPhi','cB','cA','cP','cG'],outs={cT:'oT',cPhi:'oPhi',cB:'oB',cA:'oA',cP:'oP',cG:'oG'};
+var presets={
+  white:{cT:120,cPhi:0,cB:0,cA:0,cP:7,cG:0},
+  trend:{cT:120,cPhi:0.3,cB:2.2,cA:0,cP:7,cG:0},
+  season:{cT:140,cPhi:0,cB:0,cA:1.4,cP:7,cG:0},
+  inertia:{cT:120,cPhi:0.75,cB:0,cA:0,cP:7,cG:0},
+  alt:{cT:120,cPhi:-0.75,cB:0,cA:0,cP:7,cG:0},
+  hetero:{cT:140,cPhi:0,cB:0,cA:0,cP:7,cG:2.5}
+};
+function val(id){return parseFloat($(id).value)}
+function genLab(){
+  var T=val('cT'),phi=val('cPhi'),B=val('cB'),A=val('cA'),P=val('cP'),G=val('cG');
+  var r=rng(seed),u=normal(r),e=[],s=Math.sqrt(1-phi*phi);
+  for(var t=0;t<T;t++){u=phi*u+s*normal(r);
+    e.push(B*(t/(T-1)*2-1)+A*Math.sin(2*Math.PI*t/P)+u*(1+G*t/(T-1)));}
+  return e;
+}
+function stat(label,value){return '<div class="stat"><b>'+value+'</b><span>'+label+'</span></div>'}
+function labVerdict(e,r,band,Q,Qc){
+  var T=e.length,K=r.length,out=0,i,kmax=0,vmax=0;
+  for(i=0;i<K;i++){if(Math.abs(r[i])>band)out++;if(Math.abs(r[i])>vmax){vmax=Math.abs(r[i]);kmax=i+1}}
+  var h=Math.floor(T/2),m1=mean(e.slice(0,h).map(Math.abs)),m2=mean(e.slice(h).map(Math.abs));
+  var lines=[],cls='';
+  var white=(Q<Qc&&out/K<=0.1);
+  if(white){cls='good';lines.push('<strong>Остатки похожи на белый шум:</strong> тест Льюнга — Бокса не отвергает гипотезу, за границей не более 10% лагов. Это ориентир, а не доказательство правильности модели.')}
+  else{cls='bad';
+    if(kmax>=3&&r[kmax-1]>0&&r[kmax-1]>=r[kmax-2]&&(kmax>=K||r[kmax-1]>=r[kmax]))lines.push('<strong>Пик ACF на лаге '+kmax+':</strong> возможна сезонность с периодом около '+kmax+' шагов. Проверьте календарные признаки и лаги.');
+    else if(r[0]<-band)lines.push('<strong>Отрицательная ACF на лаге 1:</strong> знаки остатков чередуются. Так выглядит колебательный или переоценивающий прогноз.');
+    else if(r[0]>0.4)lines.push('<strong>Большое значение на лаге 1 и медленное затухание:</strong> инерция, пропущенный тренд или нестационарность. Посмотрите на серии одного знака на графике.');
+    else lines.push('<strong>Есть автокорреляция:</strong> зависимость значимо отличается от шума. Посмотрите, на каких лагах она заметна.');
+  }
+  if(m2/m1>1.8)lines.push('Средний |e| во второй половине в '+f1(m2/m1)+' раза больше, чем в первой: разброс нестабилен, в ACF это может быть не видно.');
+  return {cls:cls,html:lines.join('<br>')};
+}
+function renderLab(){
+  ids.forEach(function(id){var v=val(id);$(outs[id]).textContent=(id==='cT'||id==='cP')?String(v):f2(v)});
+  var e=genLab(),T=e.length,K=Math.min(30,Math.floor(T/4)),r=acf(e,K),band=1.96/Math.sqrt(T);
+  var m=10,Q=ljungBox(r.length>=m?r:acf(e,m),T,m),Qc=chi2crit(m);
+  svgRes($('svgRes'),e,800,250,true);
+  svgAcf($('svgAcf'),r,band,800,220,function(l){return l===1||l%5===0||l===7||l===14});
+  var mse=mean(e.map(function(x){return x*x})),mae=mean(e.map(Math.abs));
+  $('labStats').innerHTML=stat('средний остаток',f2(mean(e)))+stat('MSE',f2(mse))+stat('MAE',f2(mae))+stat('ACF на лаге 1',f2(r[0]))+stat('Льюнг — Бокс Q (m=10), порог '+f1(Qc),f1(Q))+stat('Дарбин — Уотсон',f2(dw(e)));
+  var v=labVerdict(e,r,band,Q,Qc);
+  var box=$('labVerdict');box.className='verdict '+v.cls;box.innerHTML=v.html;
+}
+ids.forEach(function(id){$(id).addEventListener('input',function(){
+  document.querySelectorAll('#presets button').forEach(function(b){b.classList.remove('on')});renderLab()})});
+document.querySelectorAll('#presets button[data-p]').forEach(function(b){b.addEventListener('click',function(){
+  var p=presets[b.getAttribute('data-p')];ids.forEach(function(id){$(id).value=p[id]});
+  document.querySelectorAll('#presets button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');renderLab()})});
+$('reseed').addEventListener('click',function(){seed=Math.floor(Math.random()*1e6);renderLab()});
+
+/* ---------- калькулятор ---------- */
+var calcSets={
+  '71':{y:'2, -1, 3, 0, 4',h:'1, 0, 2, 1, 3',k:1},
+  '73':{y:'2, 1, 0, -1, -2',h:'',k:1},
+  '75':{y:'3, -3, 3, -3, 3, -3',h:'',k:1},
+  '79':{y:'2, 4, 5, -1, -3, -4',h:'',k:1}
+};
+function parseList(s){return s.split(/[\s;,]+/).filter(Boolean).map(Number)}
+function renderCalc(){
+  var err=$('calcErr'),y=parseList($('inY').value),hs=$('inH').value.trim(),h=hs?parseList(hs):null,k=parseInt($('inK').value,10);
+  err.textContent='';
+  if(!y.length||y.some(isNaN)){err.textContent='Введите числа для факта через пробел или запятую.';return}
+  if(h&&(h.some(isNaN)||h.length!==y.length)){err.textContent='Прогноз должен содержать столько же чисел, сколько факт ('+y.length+').';return}
+  if(!(k>=1&&k<y.length)){err.textContent='Лаг должен быть целым числом от 1 до '+(y.length-1)+'.';return}
+  var T=y.length,e=y.map(function(v,i){return v-(h?h[i]:0)}),m=mean(e),den=0,num=0,i;
+  for(i=0;i<T;i++)den+=Math.pow(e[i]-m,2);
+  var rows='<table><tr><th>t</th><th>$y_t$</th><th>$\\hat y_t$</th><th>$e_t$</th><th>$e_t-\\bar e$</th><th>$(e_t-\\bar e)(e_{t-k}-\\bar e)$</th></tr>';
+  for(i=0;i<T;i++){var p=null;if(i>=k){p=(e[i]-m)*(e[i-k]-m);num+=p}
+    rows+='<tr><td>'+(i+1)+'</td><td>'+f2(y[i])+'</td><td>'+f2(h?h[i]:0)+'</td><td>'+f2(e[i])+'</td><td>'+f2(e[i]-m)+'</td><td>'+(p===null?'—':f2(p))+'</td></tr>'}
+  rows+='<tr><th colspan="5">Сумма (числитель)</th><th>'+f2(num)+'</th></tr><tr><th colspan="5">Сумма квадратов $(e_t-\\bar e)^2$ (знаменатель)</th><th>'+f2(den)+'</th></tr></table>';
+  $('calcTable').innerHTML=rows;
+  var rho=den>0?num/den:0,mse=mean(e.map(function(x){return x*x})),mae=mean(e.map(Math.abs));
+  $('calcStats').innerHTML=stat('средний остаток $\\bar e$',f2(m))+stat('MSE',f2(mse))+stat('MAE',f2(mae))+stat('$\\widehat\\rho('+k+')$ = '+f2(num)+' / '+f2(den),f2(rho));
+  svgRes($('svgCalcRes'),e,400,220,true);
+  svgAcf($('svgCalcAcf'),acf(e,Math.min(T-1,12)),1.96/Math.sqrt(T),400,220,function(l){return true});
+  typeset();
+}
+['inY','inH','inK'].forEach(function(id){$(id).addEventListener('input',renderCalc)});
+document.querySelectorAll('#calcPresets button').forEach(function(b){b.addEventListener('click',function(){
+  var c=calcSets[b.getAttribute('data-c')];$('inY').value=c.y;$('inH').value=c.h;$('inK').value=c.k;renderCalc()})});
+
+/* ---------- разбиение по времени ---------- */
+var sseed=3;
+function renderSplit(){
+  var phi=parseFloat($('sPhi').value);$('oSPhi').textContent=f2(phi);
+  var T=120,r=rng(sseed),x=[],u=normal(r),i,s=Math.sqrt(1-phi*phi);
+  for(i=0;i<T;i++){u=phi*u+s*normal(r);x.push(u)}
+  var nt=Math.floor(T*0.3),rr=rng(sseed+101),idx=[];for(i=0;i<T;i++)idx.push(i);
+  for(i=T-1;i>0;i--){var j=Math.floor(rr()*(i+1)),tmp=idx[i];idx[i]=idx[j];idx[j]=tmp}
+  var isTest={};idx.slice(0,nt).forEach(function(v){isTest[v]=true});
+  var seR=0,cntR=0;
+  for(i=0;i<T;i++){if(!isTest[i])continue;var l=i-1,rt=i+1;while(l>=0&&isTest[l])l--;while(rt<T&&isTest[rt])rt++;
+    var pred;if(l>=0&&rt<T)pred=x[l]+(x[rt]-x[l])*(i-l)/(rt-l);else if(l>=0)pred=x[l];else pred=x[rt];
+    seR+=Math.pow(x[i]-pred,2);cntR++}
+  var cut=T-nt,seT=0;for(i=cut;i<T;i++)seT+=Math.pow(x[i]-x[cut-1],2);
+  var mseR=seR/cntR,mseT=seT/nt;
+  function draw(el,mode){var W=400,H=220,pl=8,pr=8,pt=10,pb=10,mx=0;for(var q=0;q<T;q++)mx=Math.max(mx,Math.abs(x[q]));mx*=1.1;
+    var X=function(t){return pl+t/(T-1)*(W-pl-pr)},Y=function(v){return pt+(1-(v+mx)/(2*mx))*(H-pt-pb)};
+    var pts=[];for(q=0;q<T;q++)pts.push(X(q).toFixed(1)+','+Y(x[q]).toFixed(1));
+    var s='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="'+LINE+'"/><polyline points="'+pts.join(' ')+'" fill="none" stroke="'+GREY+'" stroke-width="1.3"/>';
+    for(q=0;q<T;q++){var t=mode==='r'?isTest[q]:q>=cut;if(t)s+='<circle cx="'+X(q).toFixed(1)+'" cy="'+Y(x[q]).toFixed(1)+'" r="2.8" fill="'+RED+'"/>'}
+    if(mode==='t')s+='<line x1="'+X(cut-0.5)+'" x2="'+X(cut-0.5)+'" y1="'+pt+'" y2="'+(H-pb)+'" stroke="'+BLUE+'" stroke-width="2" stroke-dasharray="5 4"/>';
+    el.innerHTML=s}
+  draw($('svgSplitR'),'r');draw($('svgSplitT'),'t');
+  $('splitStats').innerHTML=stat('MSE при случайном разбиении',f2(mseR))+stat('MSE при временном разбиении',f2(mseT))+stat('во сколько раз «честная» ошибка больше',f1(mseT/mseR));
+  var v=$('splitVerdict');
+  if(mseT/mseR>1.6){v.className='verdict bad';v.innerHTML='Случайное разбиение даёт слишком оптимистичную оценку: тестовые точки окружены обучающими соседями из будущего и прошлого. В реальном прогнозе соседей справа нет.'}
+  else{v.className='verdict';v.innerHTML='При слабой зависимости соседних значений оценки близки. Увеличьте $\\varphi$, чтобы увидеть утечку будущего.'}
+  typeset();
+}
+$('sPhi').addEventListener('input',renderSplit);
+$('sSeed').addEventListener('click',function(){sseed=Math.floor(Math.random()*1e6);renderSplit()});
+
+/* ---------- тест ---------- */
+var QUIZ=[
+ {q:'Модель A: остатки долго положительны, затем долго отрицательны. Какая проблема наиболее вероятна?',o:['Пропущенный тренд или запаздывание прогноза','Недельная сезонность','Один выброс в данных','Структуры нет'],a:0,e:'Длинные серии одного знака — признак пропущенного тренда или запаздывающего прогноза.'},
+ {q:'Дневной прогноз заявок, ACF с пиками на лагах 7 и 14. Что это значит?',o:['Недельная сезонность','Растущая дисперсия','Белый шум','Утечка информации'],a:0,e:'Пики через 7 и 14 дней повторяются с недельным периодом. Добавьте день недели или значение неделю назад.'},
+ {q:'Остатки (3, −3, 3, −3, 3, −3). Какой знак у выборочной ACF на лаге 1?',o:['Положительный','Отрицательный','Нулевой','Определить нельзя'],a:1,e:'Соседние остатки противоположны по знаку, их произведения отрицательны. На лаге 2 знаки совпадут, и ACF там положительна.'},
+ {q:'У двух моделей одинаковая тестовая MSE 0,20. У A ACF около нуля, у B ACF на лаге 7 равна 0,65. Что предпочесть для ежедневного спроса?',o:['Модель A','Модель B','Они равноценны','Решает только MSE'],a:0,e:'Средняя ошибка одинакова, но у B осталась неучтённая недельная структура. Для B нужно проверить календарные признаки и лаги.'},
+ {q:'Чтобы предсказать просрочку в январе, месяцы случайно перемешали и разделили на обучение и тест. В чём проблема?',o:['Утечка будущего: оценка слишком оптимистична','Оценка слишком пессимистична','Проблемы нет','Остатки станут белым шумом'],a:0,e:'В обучение попадают будущие наблюдения, а соседние зависимые точки оказываются по разные стороны разбиения. Делите с сохранением порядка времени.'},
+ {q:'Средний остаток равен 0. Значит ли это, что автокорреляции нет?',o:['Нет, порядок остатков в среднем не учтён','Да','Да, если распределение нормальное','Да, если MSE мала'],a:0,e:'Среднее не использует порядок остатков. Например, у (1, −1, 1, −1, 1) среднее близко к нулю, а ACF на лаге 1 сильно отрицательна.'},
+ {q:'Месячные данные, ACF на лаге 12 равна 0,52, на остальных лагах значения малы. Что проверить?',o:['Годовую сезонность','Только выбросы','Тренд','Ничего: это шум'],a:0,e:'Для месячных данных сезонный лаг обычно 12. Добавьте календарные или сезонные признаки и повторите оценку на последующем отрезке.'}
+];
+var score=0,answered=0;
+function renderQuiz(){
+  var box=$('quizBox'),html='';
+  QUIZ.forEach(function(it,qi){html+='<div class="q" data-i="'+qi+'"><div><strong>'+(qi+1)+'.</strong> '+it.q+'</div><div class="opts">'+it.o.map(function(t,oi){return '<button data-o="'+oi+'">'+t+'</button>'}).join('')+'</div><div class="exp" hidden></div></div>'});
+  box.innerHTML=html;
+  box.querySelectorAll('.q').forEach(function(card){
+    var it=QUIZ[+card.getAttribute('data-i')],done=false;
+    card.querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){
+      if(done)return;done=true;answered++;var o=+b.getAttribute('data-o');
+      if(o===it.a){score++;b.classList.add('right')}else{b.classList.add('wrong');card.querySelectorAll('button')[it.a].classList.add('right')}
+      var ex=card.querySelector('.exp');ex.hidden=false;ex.textContent=it.e;
+      $('quizScore').textContent='Верно: '+score+' из '+answered+' (всего вопросов: '+QUIZ.length+')'})})});
+}
+
+/* ---------- задания ---------- */
+var TASKS=[
+ ['7.1. Остатки прогноза доходности',String.raw`Фактические доходности за пять дней $y=(2,-1,3,0,4)$, прогнозы $\hat y=(1,0,2,1,3)$ (базисные пункты). Найдите остатки, MSE и MAE. Есть ли общий сдвиг?`,String.raw`Остатки $(1,-1,1,-1,1)$; MSE и MAE равны 1. Средний остаток по определению $\bar e=0{,}2$ (сумма 1, делим на 5): небольшое занижение прогноза. Проверьте в калькуляторе: у этих остатков сильно отрицательная ACF на лаге 1 (около $-0{,}8$), то есть знаки чередуются, хотя MSE и MAE не показывают этого.`],
+ ['7.2. Средний остаток и смещение',String.raw`Остатки прогноза заявок: $(8,5,-2,-7,-4)$. Найдите средний остаток. Можно ли по нему заключить, что автокорреляции нет?`,String.raw`Среднее $(8+5-2-7-4)/5=0$: общего смещения нет. Но среднее не использует порядок остатков, а здесь сначала идут положительные значения, потом отрицательные: это серия одного знака, признак тренда или запаздывания. По одному среднему об автокорреляции судить нельзя.`],
+ ['7.3. Автокорреляция на первом лаге',String.raw`Для остатков $e=(2,1,0,-1,-2)$ найдите $\widehat\rho(1)$ и объясните знак.`,String.raw`$\bar e=0$. Числитель $2\cdot1+1\cdot0+0\cdot(-1)+(-1)(-2)=4$, знаменатель $4+1+0+1+4=10$. Итого $\widehat\rho(1)=0{,}4>0$: соседние остатки чаще одного знака (остатки плавно убывают).`],
+ ['7.4. Недельная сезонность',String.raw`Для дневного прогноза заявок ACF имеет крупные положительные пики на лагах 7, 14 и 21, на лаге 1 значение умеренное. Какую гипотезу это поддерживает, какой признак добавить, почему одной MSE недостаточно?`,String.raw`Поддерживается гипотеза о недельной сезонности. Можно добавить день недели, признак праздников или значение неделю назад. MSE усредняет величину ошибок и не показывает, что они повторяются по календарному циклу.`],
+ ['7.5. Чередующиеся знаки',String.raw`Остатки модели цены актива $(3,-3,3,-3,3,-3)$. Знак ACF на лаге 1? Что будет на лаге 2? Что это за поведение модели?`,String.raw`На лаге 1 произведения отрицательны (калькулятор: $\widehat\rho(1)\approx-0{,}83$), на лаге 2 знаки совпадают ($\widehat\rho(2)\approx0{,}67$). Такой рисунок похож на колебательную или переоценивающую модель.`],
+ ['7.6. Диагностика по описанию',String.raw`Модель A: долгие серии одного знака. Модель B: пики ACF на лагах 7 и 14. Модель C: случайное облако и ACF около нуля. Соотнесите с проблемами: пропущенный тренд, недельная сезонность, отсутствие структуры.`,String.raw`A — пропущенный тренд, B — недельная сезонность, C — явной временной структуры нет.`],
+ ['7.7. Временное разбиение',String.raw`Банк предсказывает просрочку в январе по данным до декабря. Исследователь случайно перемешал месяцы и разделил на обучение и тест. Почему оценка слишком оптимистична? Как разбить честно? Почему автокорреляция важна при прогнозе будущего?`,String.raw`При перемешивании в обучение попадают будущие наблюдения, а близкие зависимые точки оказываются по разные стороны разбиения (смотрите раздел «Разбиение по времени»). Нужно обучаться на раннем отрезке и тестироваться на последующем, а для настройки использовать последовательные временные окна.`],
+ ['7.8. Связь с кривой обучения',String.raw`Две модели с одинаковой тестовой MSE $0{,}20$. У A ACF около нуля, у B $\widehat\rho(7)=0{,}65$. Какую предпочесть для ежедневного спроса и что проверить?`,String.raw`Предпочесть A: у B осталась недельная структура. Для B проверить календарные признаки, лаги, стабильность на будущем отрезке, изменение дисперсии и утечку информации.`],
+ ['7.9. Скользящее среднее остатков',String.raw`Остатки недельного спроса: $e=(2,4,5,-1,-3,-4)$. Найдите скользящие средние по окнам из трёх дней. Где меняется знак и что это может значить?`,String.raw`Средние: $3{,}67$; $2{,}67$; $0{,}33$; $-2{,}67$. Знак меняется между третьим и четвёртым окном: возможна смена режима, структурный сдвиг или запаздывающий прогноз.`],
+ ['7.10. Изменение разброса',String.raw`В первой половине квартала $|e_t|$ равны $1,2,1,2$, во второй $5,7,6,8$. Сравните средние, что это говорит о дисперсии, как исправлять?`,String.raw`Средние $1{,}5$ и $6{,}5$: разброс вырос более чем в четыре раза, стабильность дисперсии сомнительна. Нужно посмотреть график $|e_t|$ и рассмотреть преобразование показателя или модель с меняющейся дисперсией. Для проверки в лаборатории включите «Растущий разброс».`],
+ ['7.11. Поиск сезонного лага',String.raw`ACF: лаг 1 — $0{,}18$; 2 — $0{,}05$; 3 — $-0{,}02$; 4 — $0{,}01$; 5 — $0{,}04$; 6 — $0{,}12$; 7 — $0{,}61$; 14 — $0{,}48$. Какой лаг главный, какая сезонность и почему пик на 14 не обязательно отдельная причина?`,String.raw`Наибольшая зависимость на лаге 7 ($0{,}61$): недельная сезонность. 14 дней содержат два недельных периода, поэтому пик на лаге 14 поддерживает ту же гипотезу.`],
+ ['7.12. Итоговый диагностический отчёт',String.raw`MSE на временном тесте $0{,}18$, средний остаток $0{,}01$, ACF на лаге 1 равна $0{,}08$, на лаге 12 равна $0{,}52$. Составьте короткий отчёт из трёх частей: что приемлемо, что проверить, что делать дальше.`,String.raw`Приемлемо: MSE, средний остаток и ACF на лаге 1. Требует проверки: лаг 12 ($0{,}52$) указывает на сезонность с периодом 12 шагов. Действие: посмотреть график остатков по месяцам, добавить календарные или сезонные признаки и повторить оценку на последующем временном отрезке.`]
+];
+function renderTasks(){
+  $('taskBox').innerHTML=TASKS.map(function(t){return '<details><summary>'+t[0]+'</summary><p>'+t[1]+'</p><p><strong>Решение.</strong> '+t[2]+'</p></details>'}).join('');
+}
+
+renderLab();renderCalc();renderSplit();renderQuiz();renderTasks();
+window.addEventListener('load',typeset);
+})();
+</script>
+</body>
+</html>
