@@ -95,7 +95,6 @@ $$
 
 При $\alpha=0{,}05$ это квантиль $t_{0{,}975}(n-k)$. Индекс $0{,}975$ означает, что слева от критического значения находится 97,5% распределения, а справа остаётся 2,5%.
 
-<LearningViz type_id="LIKELIHOOD_FUNCTION" />
 
 ### 2.4. Доверительный интервал и t-тест
 
@@ -132,15 +131,7 @@ $$
 
 Wald-статистика равна:
 
-$$
-W_j=
-\frac{(\hat{\beta}_j-0)^2}
-{\widehat{\mathrm{Var}}(\hat{\beta}_j)}
-=
-\left(
-\frac{\hat{\beta}_j}{SE(\hat{\beta}_j)}
-\right)^2.
-$$
+$$W_j = \frac{(\hat{\beta}_j - 0)^2}{\widehat{\mathrm{Var}}(\hat{\beta}_j)} = \left(\frac{\hat{\beta}_j}{SE(\hat{\beta}_j)}\right)^2.$$
 
 Следовательно,
 
@@ -170,8 +161,7 @@ $$
 Wald-статистика для этой общей постановки:
 
 $$
-W=
-(R\hat{\boldsymbol{\beta}}-\boldsymbol{r})^T
+W=(R\hat{\boldsymbol{\beta}}-\boldsymbol{r})^T
 \left(R\widehat{V}R^T\right)^{-1}
 (R\hat{\boldsymbol{\beta}}-\boldsymbol{r}),
 $$
@@ -256,11 +246,7 @@ $$
 Стандартная ошибка $j$-го коэффициента — квадратный корень из соответствующего диагонального элемента этой матрицы:
 
 $$
-SE(\hat{\beta}_j)
-=
-\sqrt{
-\hat{\sigma}^2
-\left[(X^TX)^{-1}\right]_{jj}
+SE(\hat{\beta}_j)=\sqrt{\hat{\sigma}^2\left[(X^TX)^{-1}\right]_{jj}
 }.
 $$
 
